@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Transaction Categorizer Dashboard</title>
+    <style>
+        body { font-family: system-ui, Arial, sans-serif; margin: 24px; background: #0b1220; color: #e6e8ee; }
+        .card { background: #121a2b; border: 1px solid #24304a; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+        h1 { margin: 0 0 8px; }
+        .muted { color: #a6b0c3; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px 8px; border-bottom: 1px solid #24304a; text-align: left; }
+        th { color: #a6b0c3; font-weight: 600; }
+        .row { display: flex; gap: 16px; flex-wrap: wrap; }
+        .row .card { flex: 1; min-width: 300px; }
+        input, button { padding: 10px; border-radius: 10px; border: 1px solid #24304a; background: #0b1220; color: #e6e8ee; }
+        button { cursor: pointer; }
+        a { color: #8ab4ff; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .pill { display:inline-block; padding: 4px 10px; border-radius: 999px; background: #1a2440; border: 1px solid #24304a; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>Bank Dashboard</h1>
+    <div class="muted">Transaction Categorizer • Month: <span class="pill" th:text="${month}">YYYY-MM</span></div>
+</div>
+
+<div class="row">
+    <div class="card">
+        <h3>Pick Month</h3>
+        <form method="get" action="/dashboard">
+            <label class="muted">Month (YYYY-MM)</label><br/><br/>
+            <input name="month" placeholder="2026-02" th:value="${month}" />
+            <button type="submit">Load</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Quick Links</h3>
+        <div class="muted">These are your JSON endpoints:</div><br/>
+        <div><a th:href="@{'/api/summary'(month=${month})}">/api/summary?month=...</a></div>
+        <div><a href="/api/transactions">/api/transactions</a></div>
+        <div><a href="/api/rules">/api/rules</a></div>
+        <div style="margin-top: 10px;" class="muted">Health:</div>
+        <div><a href="/api/health">/api/health</a></div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Totals by Category</h3>
+    <table>
+        <thead>
+        <tr>
+            <th>Category</th>
+            <th>Total Amount</th>
+            <th>Transaction Count</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:if="${#lists.isEmpty(rows)}">
+            <td colspan="3" class="muted">No data for this month.</td>
+        </tr>
+
+        <tr th:each="r : ${rows}">
+            <td th:text="${r.category}">FOOD</td>
+            <td th:text="${r.totalAmount}">0.00</td>
+            <td th:text="${r.transactionCount}">0</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>
